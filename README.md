@@ -1,62 +1,586 @@
-Descrição detalhada do projeto
+# Sistema Local de Recomendação de Produtos com NLP e Grafo
 
-Nome do Projeto:
-Sistema Local de Recomendação de Produtos com NLP e Grafo (Batch-ready)
+### NLP · Recommendation Systems · Graph Analysis · Machine Learning · PyTorch · DistilBERT · Batch Processing
 
-Resumo do Projeto:
-Este projeto implementa um sistema de recomendação de produtos totalmente offline, combinando NLP (DistilBERT), graph analysis (NetworkX) e machine learning (MLP). O sistema recebe reviews de usuários, transforma-as em embeddings semânticos, constrói um grafo de produtos baseado na similaridade das reviews e utiliza um MLP para prever notas médias, permitindo recomendar produtos relevantes para novas reviews.
+## Status
 
-O projeto foi desenvolvido para demonstrar habilidades em machine learning, NLP, graph analysis, batch processing e engenharia de dados.
+🟢 **Concluído — Projeto de portfólio / Machine Learning e NLP**
 
-Tecnologias utilizadas
-Python – Linguagem principal do projeto.
-PyTorch – Framework para deep learning, usado para:
-Extrair embeddings de texto com DistilBERT.
-Treinar o modelo MLP para prever ratings.
-Calcular similaridade entre embeddings com cosine_similarity.
-Transformers (Hugging Face) – Biblioteca para NLP, usada para:
-Tokenizar reviews (AutoTokenizer).
-Obter embeddings contextualizados de reviews (AutoModel).
-NetworkX – Biblioteca para graph analysis, usada para:
-Criar grafo de produtos, conectando produtos com reviews semanticamente similares.
-Visualizar relações entre produtos.
-scikit-learn (LabelEncoder) – Para codificar IDs de produtos em índices numéricos.
-Matplotlib – Para visualização do grafo.
-NumPy & pandas – Para manipulação de dados e construção do dataset fictício.
-Batch processing – Tanto no cálculo de embeddings quanto no treinamento do MLP, para eficiência e escalabilidade.
-DataLoader (PyTorch) – Para treinamento do MLP em batches.
+Sistema de recomendação de produtos desenvolvido com uma arquitetura **totalmente offline**, combinando **NLP, análise de grafos, Machine Learning e processamento em batches**.
 
-Pipeline do código
-Criação do dataset local
-10 produtos fictícios, 5 reviews cada, com notas simuladas (2 ou 5).
-Código totalmente offline, sem downloads externos de datasets.
-NLP: embeddings com DistilBERT
-Cada review é convertida em embedding de 768 dimensões.
-Processamento em batches para reduzir uso de memória e acelerar execução.
-Grafo de produtos
-Cada produto é um nó no grafo.
-Produtos com reviews semanticamente similares (cosine similarity acima de threshold) recebem uma aresta.
-Visualização do grafo usando NetworkX + Matplotlib.
-Features médias por produto
-Para cada produto, calcula embedding médio das suas reviews.
-Calcula nota média do produto com base nas reviews.
-MLP para previsão de nota
-Modelo de feedforward (MLP) que mapeia embeddings médios para nota média do produto.
-Treinado em batches usando DataLoader do PyTorch.
-Otimização com Adam e loss MSE.
+O sistema recebe reviews de usuários, gera embeddings semânticos com **DistilBERT**, constrói um grafo de produtos com base na similaridade semântica entre reviews e utiliza um **MLP em PyTorch** para prever a nota média dos produtos.
 
-Função de recomendação:
-Recebe uma nova review do usuário.
-Calcula embedding da review.
-Compara com embeddings médios dos produtos usando cosine similarity.
-Retorna os top 3 produtos mais similares.
-Teste de recomendação
-O código inclui uma review exemplo e retorna produtos recomendados com base na similaridade semântica.
+A solução também possui um mecanismo de recomendação que compara uma nova review com os embeddings dos produtos e retorna os itens mais semanticamente relevantes.
 
-Diferenciais
-100% offline, sem necessidade de acesso a datasets externos.
-Batch processing, garantindo performance mesmo com datasets maiores.
-Pipeline completo de NLP → grafo → features médias → MLP → recomendação.
-Visualização do grafo, mostrando relações entre produtos.
+---
 
-Ideal para demonstração prática de skills em IA/ML, pronto para adaptação em datasets reais ou ambientes em nuvem (AWS SageMaker, Bedrock, etc.).
+# Sobre o Projeto
+
+A proposta é construir um pipeline completo de recomendação sem depender de datasets externos ou serviços online.
+
+```text
+Reviews
+   ↓
+DistilBERT
+   ↓
+Embeddings Semânticos
+   ↓
+Grafo de Produtos
+   ↓
+Features Médias
+   ↓
+MLP
+   ↓
+Predição de Ratings
+   ↓
+Similarity Search
+   ↓
+Top 3 Recomendações
+```
+
+O projeto foi estruturado para demonstrar competências práticas em:
+
+- Machine Learning;
+- NLP;
+- Recommendation Systems;
+- Graph Analysis;
+- Batch Processing;
+- Data Engineering.
+
+---
+
+# Objetivo
+
+Desenvolver um sistema local de recomendação capaz de:
+
+- Processar reviews;
+- Extrair representações semânticas;
+- Identificar relações entre produtos;
+- Construir um grafo de similaridade;
+- Gerar features agregadas;
+- Prever ratings;
+- Recomendar produtos para novas reviews;
+- Executar o pipeline sem depender de datasets externos.
+
+---
+
+# Pipeline
+
+## 1. Criação do Dataset
+
+O projeto utiliza um dataset local sintético contendo:
+
+- 10 produtos;
+- 5 reviews por produto;
+- Ratings simulados;
+- Estrutura adequada para experimentação do pipeline.
+
+```text
+10 Produtos
+   ↓
+5 Reviews por Produto
+   ↓
+Dataset Local
+```
+
+A utilização de dados locais permite executar todo o experimento sem depender de downloads externos de datasets.
+
+---
+
+# 2. Embeddings com DistilBERT
+
+Cada review é processada utilizando **DistilBERT**.
+
+O pipeline utiliza:
+
+- `AutoTokenizer`;
+- `AutoModel`.
+
+As reviews são convertidas em embeddings contextualizados.
+
+```text
+Review
+   ↓
+AutoTokenizer
+   ↓
+DistilBERT
+   ↓
+Embedding
+```
+
+Os embeddings utilizados possuem **768 dimensões**.
+
+---
+
+# 3. Batch Processing
+
+O processamento dos embeddings é realizado em batches para reduzir o consumo de memória e organizar o processamento de grandes volumes de texto.
+
+```text
+Reviews
+   ↓
+Batch 1
+Batch 2
+Batch 3
+...
+   ↓
+Embeddings
+```
+
+O mesmo conceito é utilizado no treinamento do MLP por meio do `DataLoader` do PyTorch.
+
+---
+
+# 4. Grafo de Produtos
+
+Após gerar os embeddings, o sistema constrói um grafo utilizando **NetworkX**.
+
+### Estrutura
+
+```text
+Produto = Nó
+Produto similar = Aresta
+```
+
+Produtos cujas reviews apresentam similaridade semântica acima do threshold definido recebem uma conexão.
+
+```text
+Product A ───── Product B
+    │               │
+    │               │
+    └──── Product C ┘
+```
+
+A similaridade é calculada com **cosine similarity**.
+
+---
+
+# 5. Visualização do Grafo
+
+O grafo é visualizado utilizando:
+
+- NetworkX;
+- Matplotlib.
+
+A visualização permite observar:
+
+- Produtos conectados;
+- Relações semânticas;
+- Estrutura de similaridade;
+- Agrupamentos de produtos.
+
+---
+
+# 6. Features Médias por Produto
+
+Para cada produto são calculadas duas informações principais:
+
+### Embedding médio
+
+As representações das reviews de um mesmo produto são agregadas para formar um embedding médio.
+
+```text
+Review 1 ─┐
+Review 2 ─┤
+Review 3 ─┼──→ Mean Embedding
+Review 4 ─┤
+Review 5 ─┘
+```
+
+### Rating médio
+
+As notas das reviews também são agregadas:
+
+```text
+Ratings
+   ↓
+Average Rating
+```
+
+Essas informações formam a base para o treinamento do modelo preditivo.
+
+---
+
+# 7. MLP para Predição de Ratings
+
+O projeto utiliza um **Multi-Layer Perceptron (MLP)** em PyTorch para mapear os embeddings médios dos produtos para suas respectivas notas médias.
+
+```text
+Mean Product Embedding
+          ↓
+         MLP
+          ↓
+    Predicted Rating
+```
+
+### Treinamento
+
+O modelo utiliza:
+
+- PyTorch;
+- `DataLoader`;
+- Batch Processing;
+- Otimizador Adam;
+- Loss MSE.
+
+---
+
+# 8. Função de Recomendação
+
+O sistema recebe uma nova review de usuário e executa:
+
+```text
+Nova Review
+    ↓
+DistilBERT
+    ↓
+Embedding
+    ↓
+Cosine Similarity
+    ↓
+Embeddings dos Produtos
+    ↓
+Ranking
+    ↓
+Top 3 Produtos
+```
+
+A recomendação é baseada na proximidade semântica entre a review do usuário e os embeddings médios dos produtos.
+
+---
+
+# Exemplo de Funcionamento
+
+```text
+Usuário:
+"Produto confortável, boa qualidade e ótimo desempenho."
+
+        ↓
+
+Embedding da review
+
+        ↓
+
+Comparação com produtos
+
+        ↓
+
+Ranking por Similaridade
+
+        ↓
+
+Top 3 Produtos Recomendados
+```
+
+---
+
+# Tecnologias Utilizadas
+
+| Categoria | Tecnologia |
+|---|---|
+| Linguagem | Python |
+| Deep Learning | PyTorch |
+| NLP | Hugging Face Transformers |
+| Modelo NLP | DistilBERT |
+| Embeddings | DistilBERT |
+| Similaridade | cosine similarity |
+| Graph Analysis | NetworkX |
+| Machine Learning | MLP |
+| Codificação | scikit-learn / LabelEncoder |
+| Visualização | Matplotlib |
+| Dados | NumPy · pandas |
+| Processamento | PyTorch DataLoader / Batch Processing |
+
+---
+
+# Componentes Principais
+
+## PyTorch
+
+Utilizado para:
+
+- Processamento dos embeddings;
+- Treinamento do MLP;
+- DataLoader;
+- Otimização com Adam;
+- Função de perda MSE.
+
+## Transformers
+
+Utilizado para:
+
+- Tokenização;
+- Inferência do DistilBERT;
+- Geração de embeddings contextualizados.
+
+## NetworkX
+
+Utilizado para:
+
+- Construção do grafo;
+- Relação entre produtos;
+- Análise das conexões;
+- Visualização.
+
+## scikit-learn
+
+Utilizado para codificação dos IDs dos produtos em índices numéricos.
+
+## NumPy e pandas
+
+Utilizados para:
+
+- Manipulação dos dados;
+- Construção do dataset;
+- Processamento numérico.
+
+---
+
+# Arquitetura
+
+```text
+                    ┌─────────────────┐
+                    │ Product Reviews │
+                    └────────┬────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │    DistilBERT   │
+                    │  NLP Embeddings  │
+                    └────────┬────────┘
+                             │
+                    ┌────────┴────────┐
+                    ▼                 ▼
+            ┌──────────────┐   ┌───────────────┐
+            │ Mean Product │   │   Similarity  │
+            │  Embeddings  │   │     Graph     │
+            └──────┬───────┘   └───────────────┘
+                   │
+                   ▼
+              ┌─────────┐
+              │   MLP   │
+              │ PyTorch │
+              └────┬────┘
+                   │
+                   ▼
+             Predicted Rating
+                   │
+                   ▼
+             Recommendation
+                   │
+                   ▼
+              Top 3 Products
+```
+
+---
+
+# Características do Pipeline
+
+### Offline
+
+O pipeline foi desenvolvido para funcionar localmente, sem depender de datasets externos durante o experimento.
+
+### Batch-ready
+
+As etapas de embeddings e treinamento utilizam processamento em batches para organização e eficiência computacional.
+
+### Modular
+
+As etapas de NLP, graph analysis, modelagem e recomendação são separadas conceitualmente, permitindo evolução independente dos componentes.
+
+### Extensível
+
+O pipeline pode ser adaptado para:
+
+- Datasets reais;
+- Novos produtos;
+- Mais reviews;
+- Outros modelos NLP;
+- Sistemas de recomendação mais avançados;
+- Execução em cloud.
+
+---
+
+# Estrutura Conceitual
+
+```text
+Data
+ ↓
+NLP
+ ↓
+Embeddings
+ ↓
+Graph
+ ↓
+Aggregated Features
+ ↓
+MLP
+ ↓
+Prediction
+ ↓
+Recommendation
+```
+
+---
+
+# Como Executar
+
+## Requisitos
+
+- Python;
+- PyTorch;
+- Transformers;
+- NetworkX;
+- scikit-learn;
+- NumPy;
+- pandas;
+- Matplotlib.
+
+## Instalação
+
+```bash
+pip install torch transformers networkx scikit-learn numpy pandas matplotlib
+```
+
+## Execução
+
+Execute o script ou notebook principal do repositório conforme a estrutura disponível.
+
+O fluxo esperado é:
+
+```text
+Criar dataset
+    ↓
+Gerar embeddings
+    ↓
+Construir grafo
+    ↓
+Calcular features
+    ↓
+Treinar MLP
+    ↓
+Executar recomendação
+    ↓
+Visualizar resultados
+```
+
+---
+
+# Casos de Uso
+
+### Product Recommendation
+
+Recomendação de produtos baseada em similaridade semântica.
+
+### Review Intelligence
+
+Transformação de reviews em representações vetoriais para análise.
+
+### Semantic Product Similarity
+
+Identificação de produtos semanticamente relacionados.
+
+### Graph-Based Recommendation
+
+Utilização de relações entre produtos para enriquecer sistemas de recomendação.
+
+### Offline ML Pipeline
+
+Experimentação de um sistema completo sem dependência de serviços externos.
+
+---
+
+# O que este projeto demonstra
+
+- NLP;
+- Embeddings;
+- DistilBERT;
+- Deep Learning;
+- PyTorch;
+- Recommendation Systems;
+- Semantic Similarity;
+- Graph Analysis;
+- NetworkX;
+- MLP;
+- Batch Processing;
+- DataLoader;
+- Feature Engineering;
+- Machine Learning;
+- Data Pipeline;
+- Arquitetura modular.
+
+---
+
+# Limitações
+
+- O dataset atual é sintético;
+- O número de produtos e reviews é reduzido;
+- A recomendação utiliza similaridade semântica como principal critério;
+- O MLP trabalha com uma quantidade limitada de exemplos;
+- O sistema não possui feedback contínuo de usuários;
+- Não há atualmente avaliação de recomendação em larga escala;
+- O pipeline não representa uma plataforma de recomendação em produção.
+
+---
+
+# Melhorias Futuras
+
+- Utilização de datasets reais;
+- Avaliação com métricas como Precision@K, Recall@K e NDCG;
+- Collaborative Filtering;
+- Hybrid Recommendation;
+- Graph Neural Networks;
+- Fine-tuning do modelo NLP;
+- Embeddings especializados por domínio;
+- Vector Database;
+- API de recomendação;
+- Dashboard;
+- Online inference;
+- Pipeline distribuído;
+- Deployment em AWS SageMaker;
+- Integração com AWS Bedrock;
+- Monitoramento de performance;
+- Feedback loop;
+- Re-ranking dos resultados.
+
+---
+
+# Status Final
+
+🟢 **Concluído**
+
+A implementação atual contempla:
+
+- ✅ Dataset local;
+- ✅ Processamento de reviews;
+- ✅ Embeddings com DistilBERT;
+- ✅ Batch Processing;
+- ✅ Construção de grafo com NetworkX;
+- ✅ Similaridade semântica;
+- ✅ Embeddings médios por produto;
+- ✅ Ratings médios;
+- ✅ MLP em PyTorch;
+- ✅ Treinamento com DataLoader;
+- ✅ Adam + MSE;
+- ✅ Função de recomendação;
+- ✅ Top 3 produtos;
+- ✅ Visualização do grafo;
+- ✅ Pipeline totalmente offline.
+
+O projeto permanece como uma demonstração prática da integração entre **NLP, Machine Learning, análise de grafos e sistemas de recomendação**, com estrutura preparada para adaptação a datasets reais e futuras implementações em cloud.
+
+---
+
+# Licença
+
+Consulte a licença definida no repositório.
+
+---
+
+# Autor
+
+**Yuri Fernando Dubbern**
+
+AI/ML Engineer · Machine Learning · NLP · Recommendation Systems · Data Engineering · Generative AI
+
+[LinkedIn](https://www.linkedin.com/in/yuridubbern) · [GitHub](https://github.com/Yuri-Fernando) · [Lattes](http://lattes.cnpq.br/7151392692642166) · [Linktree](https://linktr.ee/yuri.f.dubbern)
