@@ -20,24 +20,19 @@ A solução também possui um mecanismo de recomendação que compara uma nova r
 
 A proposta é construir um pipeline completo de recomendação sem depender de datasets externos ou serviços online.
 
-```text
-Reviews
-   ↓
-DistilBERT
-   ↓
-Embeddings Semânticos
-   ↓
-Grafo de Produtos
-   ↓
-Features Médias
-   ↓
-MLP
-   ↓
-Predição de Ratings
-   ↓
-Similarity Search
-   ↓
-Top 3 Recomendações
+```mermaid
+flowchart TB
+    subgraph nlp["NLP"]
+        a1["Reviews"] --> a2["DistilBERT"] --> a3["Embeddings semânticos"]
+    end
+    subgraph grafo["Grafo e features"]
+        b1["Grafo de produtos"] --> b2["Features médias"]
+    end
+    subgraph rec["Modelo e recomendação"]
+        c1["MLP"] --> c2["Predição de ratings"] --> c3["Similarity search"] --> c4["Top 3 recomendações"]
+    end
+    a3 --> b1
+    b2 --> c1
 ```
 
 O projeto foi estruturado para demonstrar competências práticas em:
@@ -68,38 +63,13 @@ Desenvolver um sistema local de recomendação capaz de:
 
 ## 🏗️ Arquitetura
 
-```text
-                    ┌─────────────────┐
-                    │ Product Reviews │
-                    └────────┬────────┘
-                             │
-                             ▼
-                    ┌─────────────────┐
-                    │    DistilBERT   │
-                    │  NLP Embeddings  │
-                    └────────┬────────┘
-                             │
-                    ┌────────┴────────┐
-                    ▼                 ▼
-            ┌──────────────┐   ┌───────────────┐
-            │ Mean Product │   │   Similarity  │
-            │  Embeddings  │   │     Graph     │
-            └──────┬───────┘   └───────────────┘
-                   │
-                   ▼
-              ┌─────────┐
-              │   MLP   │
-              │ PyTorch │
-              └────┬────┘
-                   │
-                   ▼
-             Predicted Rating
-                   │
-                   ▼
-             Recommendation
-                   │
-                   ▼
-              Top 3 Products
+```mermaid
+flowchart TB
+    rv["Product Reviews"] --> db["DistilBERT<br/>NLP Embeddings"]
+    db --> me["Mean Product Embeddings"]
+    db --> sg["Similarity Graph"]
+    me --> mlp["MLP<br/>PyTorch"]
+    mlp --> pr["Predicted Rating"] --> rc["Recommendation"] --> t3["Top 3 Products"]
 ```
 
 ---
@@ -167,14 +137,9 @@ O pipeline utiliza:
 
 As reviews são convertidas em embeddings contextualizados.
 
-```text
-Review
-   ↓
-AutoTokenizer
-   ↓
-DistilBERT
-   ↓
-Embedding
+```mermaid
+flowchart LR
+    r["Review"] --> t["AutoTokenizer"] --> d["DistilBERT"] --> e["Embedding"]
 ```
 
 Os embeddings utilizados possuem **768 dimensões**.
@@ -185,15 +150,16 @@ Os embeddings utilizados possuem **768 dimensões**.
 
 O processamento dos embeddings é realizado em batches para reduzir o consumo de memória e organizar o processamento de grandes volumes de texto.
 
-```text
-Reviews
-   ↓
-Batch 1
-Batch 2
-Batch 3
-...
-   ↓
-Embeddings
+```mermaid
+flowchart LR
+    r["Reviews"] --> b1["Batch 1"]
+    r --> b2["Batch 2"]
+    r --> b3["Batch 3"]
+    r --> bn["..."]
+    b1 --> e["Embeddings"]
+    b2 --> e
+    b3 --> e
+    bn --> e
 ```
 
 O mesmo conceito é utilizado no treinamento do MLP por meio do `DataLoader` do PyTorch.
@@ -213,11 +179,11 @@ Produto similar = Aresta
 
 Produtos cujas reviews apresentam similaridade semântica acima do threshold definido recebem uma conexão.
 
-```text
-Product A ───── Product B
-    │               │
-    │               │
-    └──── Product C ┘
+```mermaid
+flowchart LR
+    pa["Product A"] --- pb["Product B"]
+    pa --- pc["Product C"]
+    pb --- pc
 ```
 
 A similaridade é calculada com **cosine similarity**.
@@ -248,12 +214,13 @@ Para cada produto são calculadas duas informações principais:
 
 As representações das reviews de um mesmo produto são agregadas para formar um embedding médio.
 
-```text
-Review 1 ─┐
-Review 2 ─┤
-Review 3 ─┼──→ Mean Embedding
-Review 4 ─┤
-Review 5 ─┘
+```mermaid
+flowchart LR
+    r1["Review 1"] --> me["Mean Embedding"]
+    r2["Review 2"] --> me
+    r3["Review 3"] --> me
+    r4["Review 4"] --> me
+    r5["Review 5"] --> me
 ```
 
 #### Rating médio
@@ -298,20 +265,11 @@ O modelo utiliza:
 
 O sistema recebe uma nova review de usuário e executa:
 
-```text
-Nova Review
-    ↓
-DistilBERT
-    ↓
-Embedding
-    ↓
-Cosine Similarity
-    ↓
-Embeddings dos Produtos
-    ↓
-Ranking
-    ↓
-Top 3 Produtos
+```mermaid
+flowchart LR
+    n["Nova review"] --> d["DistilBERT"] --> e["Embedding"] --> cs["Cosine similarity"]
+    pe["Embeddings dos produtos"] --> cs
+    cs --> rk["Ranking"] --> t3["Top 3 produtos"]
 ```
 
 A recomendação é baseada na proximidade semântica entre a review do usuário e os embeddings médios dos produtos.
@@ -320,25 +278,11 @@ A recomendação é baseada na proximidade semântica entre a review do usuário
 
 ## 🔎 Exemplo de Funcionamento
 
-```text
-Usuário:
-"Produto confortável, boa qualidade e ótimo desempenho."
+Usuário: *"Produto confortável, boa qualidade e ótimo desempenho."*
 
-        ↓
-
-Embedding da review
-
-        ↓
-
-Comparação com produtos
-
-        ↓
-
-Ranking por Similaridade
-
-        ↓
-
-Top 3 Produtos Recomendados
+```mermaid
+flowchart LR
+    e["Embedding da review"] --> c["Comparação com produtos"] --> r["Ranking por similaridade"] --> t["Top 3 produtos recomendados"]
 ```
 
 ---
@@ -407,7 +351,7 @@ Utilizados para:
 
 ## 🖼️ Evidências
 
-<p align="center"><a href="Captura%20de%20tela%202025-08-22%20171337.jpg"><img src="Captura%20de%20tela%202025-08-22%20171337.jpg" width="640" alt="Captura de tela do notebook"></a><br><sub>Captura de tela da execução (22/08/2025)</sub></p>
+<p align="center"><a href="Captura%20de%20tela%202025-08-22%20171337.jpg"><img src="Captura%20de%20tela%202025-08-22%20171337.jpg" width="100%" alt="Captura de tela do notebook"></a><br><sub>Captura de tela da execução (22/08/2025)</sub></p>
 
 ---
 
@@ -519,20 +463,10 @@ jupyter notebook grafonlp.ipynb
 
 O fluxo esperado é:
 
-```text
-Criar dataset
-    ↓
-Gerar embeddings
-    ↓
-Construir grafo
-    ↓
-Calcular features
-    ↓
-Treinar MLP
-    ↓
-Executar recomendação
-    ↓
-Visualizar resultados
+```mermaid
+flowchart LR
+    s1["Criar dataset"] --> s2["Gerar embeddings"] --> s3["Construir grafo"] --> s4["Calcular features"]
+    s4 --> s5["Treinar MLP"] --> s6["Executar recomendação"] --> s7["Visualizar resultados"]
 ```
 
 ---
@@ -548,22 +482,10 @@ Recomendacao-de-produtos-NLP_Grafo/
 
 Estrutura conceitual do pipeline:
 
-```text
-Data
- ↓
-NLP
- ↓
-Embeddings
- ↓
-Graph
- ↓
-Aggregated Features
- ↓
-MLP
- ↓
-Prediction
- ↓
-Recommendation
+```mermaid
+flowchart LR
+    d["Data"] --> n["NLP"] --> e["Embeddings"] --> g["Graph"] --> af["Aggregated Features"]
+    af --> m["MLP"] --> p["Prediction"] --> r["Recommendation"]
 ```
 
 ---
