@@ -114,12 +114,9 @@ O projeto utiliza um dataset local sintético contendo:
 - Ratings simulados;
 - Estrutura adequada para experimentação do pipeline.
 
-```text
-10 Produtos
-   ↓
-5 Reviews por Produto
-   ↓
-Dataset Local
+```mermaid
+flowchart LR
+    A["10 produtos"] --> B["5 reviews por produto"] --> C["Dataset local"]
 ```
 
 A utilização de dados locais permite executar todo o experimento sem depender de downloads externos de datasets.
@@ -227,10 +224,9 @@ flowchart LR
 
 As notas das reviews também são agregadas:
 
-```text
-Ratings
-   ↓
-Average Rating
+```mermaid
+flowchart LR
+    A["Ratings"] --> B["Average Rating"]
 ```
 
 Essas informações formam a base para o treinamento do modelo preditivo.
@@ -241,12 +237,9 @@ Essas informações formam a base para o treinamento do modelo preditivo.
 
 O projeto utiliza um **Multi-Layer Perceptron (MLP)** em PyTorch para mapear os embeddings médios dos produtos para suas respectivas notas médias.
 
-```text
-Mean Product Embedding
-          ↓
-         MLP
-          ↓
-    Predicted Rating
+```mermaid
+flowchart LR
+    A["Mean Product Embedding"] --> B["MLP"] --> C["Predicted Rating"]
 ```
 
 #### Treinamento
